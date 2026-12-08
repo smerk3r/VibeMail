@@ -34,7 +34,7 @@ export default function Auth({onSuccess}:Props) {
     return id;
   },[]);
   const years=useMemo(()=>Array.from({length:new Date().getFullYear()-1899},(_,i)=>String(new Date().getFullYear()-i)),[]);
-  const email=local.trim().toLowerCase()==='owner'?'owner@vibes.dev':(local.trim()?local.trim().toLowerCase()+'@vibe.new':'');
+  const email=local.trim().toLowerCase()==='owner'?'owner@vibe.dev':(local.trim()?local.trim().toLowerCase()+'@vibe.new':'');
   async function checkAddress(){
     setBusy(true);setError('');setAvailable(null);
     try{
@@ -85,7 +85,7 @@ export default function Auth({onSuccess}:Props) {
           <label>{t.year}<select value={year} onChange={e=>setYear(e.target.value)}><option value="">—</option>{years.map(y=><option key={y}>{y}</option>)}</select></label>
         </div>:<div className="auth-fields">
           <label>{t.nickname}<input value={nickname} onChange={e=>setNickname(e.target.value)} maxLength={24} placeholder="nickname"/></label>
-          <label>{t.address}<div className="auth-email"><input value={local} onChange={e=>{setLocal(e.target.value);setAvailable(null);setResolvedEmail('');}} maxLength={32} placeholder="yourname"/><span>@{local.trim().toLowerCase()==='owner'?'vibes.dev':'vibe.new'}</span></div></label>
+          <label>{t.address}<div className="auth-email"><input value={local} onChange={e=>{setLocal(e.target.value);setAvailable(null);setResolvedEmail('');}} maxLength={32} placeholder="yourname"/><span>@{local.trim().toLowerCase()==='owner'?'vibe.dev':'vibe.new'}</span></div></label>
           <button type="button" className="auth-check" onClick={()=>void checkAddress()} disabled={busy||local.trim().length<3}>{busy?t.loading:t.check}</button>
           {available===true&&<p className="auth-available">✓ {t.available}: {resolvedEmail||email}</p>}
           <label>{t.password}<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="new-password"/></label>
@@ -96,7 +96,7 @@ export default function Auth({onSuccess}:Props) {
           <button className="auth-next" disabled={busy||(mode==='register'&&step===2&&available===false)} onClick={()=>mode==='login'?void submit():next()}>{busy?t.loading:mode==='login'?t.signIn:step===2?t.create:t.next}<ArrowRight size={17}/></button>
         </div>
         <button className="auth-switch" onClick={()=>{setMode(mode==='register'?'login':'register');setStep(0);setError('');setPassword('');}}>{mode==='register'?t.login:t.register}</button>
-        <p className="auth-note"><ShieldCheck size={14}/> {t.owner}: owner@vibes.dev</p>
+        <p className="auth-note"><ShieldCheck size={14}/> {t.owner}: owner@vibe.dev</p>
       </div>
     </section>
     <p className="auth-footer">VibeMail · {t.language}: {navigator.language || 'system'}</p>
