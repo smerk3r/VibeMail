@@ -1,6 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="VibeMail" android:allowBackup="false">
-        <activity android:name=".MainActivity" android:exported="true">
+    <application
+        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:label="VibeMail"
+        android:icon="@drawable/ic_vibemail"
+        android:roundIcon="@drawable/ic_vibemail"
+        android:allowBackup="false"
+        android:supportsRtl="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
