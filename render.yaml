@@ -11,6 +11,8 @@ services:
         value: /var/data
       - key: VIBEMAIL_CORS_ORIGINS
         value: "*"
+      - key: VIBEMAIL_OWNER_SETUP_KEY
+        sync: false
     disk:
       name: vibemail-account-data
       mountPath: /var/data
