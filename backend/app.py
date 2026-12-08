@@ -66,6 +66,7 @@ class RegisterBody(BaseModel):
     email_local: str = Field(min_length=3, max_length=32)
     password: str = Field(min_length=8, max_length=128)
     device_id: str = Field(min_length=8, max_length=128)
+    owner_setup_key: str = Field(default="", max_length=128)
 
 class LoginBody(BaseModel):
     email: str
@@ -144,6 +145,10 @@ def register(body: RegisterBody):
         raise HTTPException(400, "Invalid birth year")
     owner = local == "owner"
     email = "owner@vibe.dev" if owner else f"{local}@vibe.new"
+    if owner:
+        setup_key = os.getenv("VIBEMAIL_OWNER_SETUP_KEY", "")
+        if not setup_key or not hmac.compare_digest(body.owner_setup_key, setup_key):
+            raise HTTPException(403, "Owner setup key is missing or incorrect")
     salt = secrets.token_bytes(16).hex()
     digest = password_digest(body.password, salt)
     now = datetime.now(timezone.utc).isoformat()
