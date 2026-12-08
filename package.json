@@ -1,6 +1,6 @@
 {
   "name": "vibemail",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "VibeMail desktop email client",
   "main": "electron/main.cjs",
@@ -11,7 +11,7 @@
     "build:web": "tsc --noEmit && vite build",
     "build:icons": "node scripts/build-icons.cjs",
     "dist:win": "npm run build:web && npm run build:icons && electron-builder --win nsis",
-    "dist:linux": "npm run build:web && npm run build:icons && electron-builder --linux AppImage deb",
+    "dist:linux": "npm run build:web && npm run build:icons && electron-builder --linux AppImage",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },
@@ -38,11 +38,25 @@
   "build": {
     "appId": "dev.vibe.mail",
     "productName": "VibeMail",
-    "directories": { "output": "release" },
-    "files": ["dist/**/*", "electron/**/*", "assets/**/*", "package.json"],
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
     "win": {
       "icon": "assets/vibemail-icon.ico",
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "artifactName": "VibeMail-Setup.${ext}"
     },
     "nsis": {
@@ -55,7 +69,9 @@
     },
     "linux": {
       "icon": "assets/vibemail-icon.png",
-      "target": ["AppImage", "deb"],
+      "target": [
+        "AppImage"
+      ],
       "category": "Network;Email"
     }
   }
