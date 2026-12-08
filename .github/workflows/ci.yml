@@ -31,9 +31,9 @@ jobs:
         shell: bash
         run: |
           if [ "${{ runner.os }}" = "Windows" ]; then
-            npx electron-builder --win nsis
+            npx electron-builder --win nsis --publish never
           else
-            npx electron-builder --linux AppImage deb
+            npx electron-builder --linux AppImage --publish never
           fi
       - uses: actions/upload-artifact@v4
         with:
@@ -52,7 +52,7 @@ jobs:
           java-version: '17'
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools, platforms;android-35, build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
