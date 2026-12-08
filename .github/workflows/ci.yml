@@ -51,6 +51,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools, platforms;android-35, build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
@@ -74,11 +76,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Build Java adapter
+      - name: Compile Java adapter
         run: |
-          cd java-adapter
-          gradle --version || true
-          javac -d out src/main/java/dev/vibe/mail/ProviderConfig.java
+          mkdir -p java-adapter/out
+          javac -d java-adapter/out java-adapter/src/main/java/dev/vibe/mail/ProviderConfig.java
       - name: Build C# helper
         run: dotnet build windows-helper/VibeMail.Helper.csproj --configuration Release
       - name: Build C++ core
