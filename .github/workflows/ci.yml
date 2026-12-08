@@ -27,6 +27,7 @@ jobs:
       - run: npm install
       - run: npm run typecheck
       - run: npm run build:web
+      - run: npm run build:icons
       - name: Package application
         shell: bash
         run: |
