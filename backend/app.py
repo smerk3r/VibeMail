@@ -119,7 +119,7 @@ def check_email(local: str):
     local = local.strip().lower()
     if not re.fullmatch(r"[a-z0-9._-]{3,32}", local):
         raise HTTPException(400, "Use 3–32 Latin letters, numbers, dots, _ or -")
-    address = "owner@vibes.dev" if local == "owner" else f"{local}@vibe.new"
+    address = "owner@vibe.dev" if local == "owner" else f"{local}@vibe.new"
     with db() as con:
         exists = con.execute("SELECT 1 FROM users WHERE email=? COLLATE NOCASE", (address,)).fetchone()
     if local == "owner":
@@ -143,7 +143,7 @@ def register(body: RegisterBody):
     if body.birth_year > datetime.now().year or body.birth_year < 1900:
         raise HTTPException(400, "Invalid birth year")
     owner = local == "owner"
-    email = "owner@vibes.dev" if owner else f"{local}@vibe.new"
+    email = "owner@vibe.dev" if owner else f"{local}@vibe.new"
     salt = secrets.token_bytes(16).hex()
     digest = password_digest(body.password, salt)
     now = datetime.now(timezone.utc).isoformat()
