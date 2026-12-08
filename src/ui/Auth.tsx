@@ -22,6 +22,7 @@ export default function Auth({onSuccess}:Props) {
   const [nickname,setNickname]=useState('');
   const [local,setLocal]=useState('');
   const [password,setPassword]=useState('');
+  const [ownerKey,setOwnerKey]=useState('');
   const [loginEmail,setLoginEmail]=useState('');
   const [available,setAvailable]=useState<boolean|null>(null);
   const [resolvedEmail,setResolvedEmail]=useState('');
@@ -50,7 +51,7 @@ export default function Auth({onSuccess}:Props) {
     setBusy(true);setError('');
     try{
       const payload=mode==='register'
-        ? {first_name:first.trim(),last_name:last.trim(),birth_month:Number(month),birth_year:Number(year),nickname:nickname.trim(),email_local:local.trim().toLowerCase(),password,device_id:deviceId}
+        ? {first_name:first.trim(),last_name:last.trim(),birth_month:Number(month),birth_year:Number(year),nickname:nickname.trim(),email_local:local.trim().toLowerCase(),password,device_id:deviceId,owner_setup_key:local.trim().toLowerCase()==='owner'?ownerKey:''}
         : {email:loginEmail.trim(),password,device_id:deviceId};
       const response=await fetch(API+(mode==='register'?'/auth/register':'/auth/login'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       const data=await response.json();
@@ -88,6 +89,7 @@ export default function Auth({onSuccess}:Props) {
           <label>{t.address}<div className="auth-email"><input value={local} onChange={e=>{setLocal(e.target.value);setAvailable(null);setResolvedEmail('');}} maxLength={32} placeholder="yourname"/><span>@{local.trim().toLowerCase()==='owner'?'vibe.dev':'vibe.new'}</span></div></label>
           <button type="button" className="auth-check" onClick={()=>void checkAddress()} disabled={busy||local.trim().length<3}>{busy?t.loading:t.check}</button>
           {available===true&&<p className="auth-available">✓ {t.available}: {resolvedEmail||email}</p>}
+          {local.trim().toLowerCase()==='owner'&&<label>Owner setup key<input type="password" value={ownerKey} onChange={e=>setOwnerKey(e.target.value)} autoComplete="off"/></label>}
           <label>{t.password}<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="new-password"/></label>
         </div>}
         {error&&<p className="auth-error">{error}</p>}
