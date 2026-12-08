@@ -62,10 +62,13 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
+      "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
       "shortcutName": "VibeMail",
-      "uninstallDisplayName": "VibeMail"
+      "uninstallDisplayName": "VibeMail",
+      "installerIcon": "assets/vibemail-icon.ico",
+      "uninstallerIcon": "assets/vibemail-icon.ico",
+      "installerHeaderIcon": "assets/vibemail-icon.ico"
     },
     "linux": {
       "icon": "assets/vibemail-icon.png",
