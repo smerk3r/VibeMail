@@ -36,3 +36,24 @@ Do not commit passwords, OAuth client secrets, API tokens, or signing keys. Use 
 ## CI
 
 GitHub Actions runs desktop checks and creates Windows/Linux artifacts on pushes and tags. Android and backend modules have separate build/test jobs as their toolchains are added.
+
+
+## Accounts and onboarding (0.4.0)
+
+The first launch opens a registration flow instead of inserting sample inbox messages. The flow detects the operating-system/browser language through `navigator.language` (Russian or English), and lets the user choose a language. Registration collects first name, optional surname, birth month/year, unique nickname, VibeMail address, and password. Profile and account records are stored by the FastAPI service in SQLite; passwords are PBKDF2-HMAC-SHA256 hashes, never plaintext.
+
+- Regular addresses use `nickname@vibe.new`.
+- The reserved owner signup name `owner` maps to `owner@vibe.dev` and can be registered only once.
+- The owner session is bound to the device ID created by the client. This is an application-level device lock, not hardware-backed identity.
+- Profile nickname/avatar editing and an owner-only account list are available in Settings.
+
+### Deploy the account API
+
+1. Create a Render service from this repository using the included `render.yaml` blueprint. It provisions the FastAPI container and a persistent disk for the SQLite database (Render's paid persistent-disk plan may be required).
+2. Copy the deployed service URL, for example `https://your-service.onrender.com`.
+3. In GitHub repository Settings → Secrets and variables → Actions → Variables, add `VITE_API_URL` with that service URL (no trailing slash).
+4. Re-run the VibeMail CI workflow. Desktop builds will then point to the deployed account API.
+
+Without this deployment and the `VITE_API_URL` variable, the packaged app cannot create cross-device accounts; it will attempt the local development API at `http://127.0.0.1:8000`.
+
+**Important:** this account API provides VibeMail identities and profile persistence. It is not an SMTP/IMAP mail server. Actual inbound/outbound email still requires a real mail provider, registered domains, DNS MX/SPF/DKIM/DMARC records, and mail-server integration. The current Android Kotlin screen is still a native placeholder and does not yet use this registration UI.
