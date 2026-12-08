@@ -13,6 +13,8 @@ permissions:
 jobs:
   desktop:
     name: Desktop build (${{ matrix.os }})
+    env:
+      VITE_API_URL: ${{ vars.VITE_API_URL }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
