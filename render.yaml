@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: vibemail-account-api
+    runtime: docker
+    plan: starter
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: VIBEMAIL_DATA_DIR
+        value: /var/data
+      - key: VIBEMAIL_CORS_ORIGINS
+        value: "*"
+    disk:
+      name: vibemail-account-data
+      mountPath: /var/data
+      sizeGB: 1
