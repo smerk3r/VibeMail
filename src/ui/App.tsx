@@ -9,7 +9,7 @@ const initial: Message[] = [];
 const folders: { name: Folder; icon: typeof Inbox }[] = [{ name: 'Inbox', icon: Inbox }, { name: 'Starred', icon: Star }, { name: 'Sent', icon: Send }, { name: 'Drafts', icon: File }, { name: 'Archive', icon: Archive }, { name: 'Spam', icon: ShieldAlert }, { name: 'Trash', icon: Trash2 }];
 const readStoredMessages = (): Message[] => {
   try {
-    const raw = localStorage.getItem('vibemail.messages');
+    const raw = localStorage.getItem('vibemail.messages.v2');
     if (raw) { const parsed: unknown = JSON.parse(raw); if (Array.isArray(parsed)) return parsed as Message[]; }
   } catch { /* Use demo messages when local storage is unavailable. */ }
   return initial;
@@ -43,7 +43,7 @@ export default function App() {
     try { const saved = localStorage.getItem('vibemail.theme'); return saved ? saved === 'dark' : (window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false); }
     catch { return false; }
   });
-  useEffect(() => { try { localStorage.setItem('vibemail.messages', JSON.stringify(messages)); } catch { /* Storage may be disabled. */ } }, [messages]);
+  useEffect(() => { try { localStorage.setItem('vibemail.messages.v2', JSON.stringify(messages)); } catch { /* Storage may be disabled. */ } }, [messages]);
   useEffect(() => { try { localStorage.setItem('vibemail.theme', dark ? 'dark' : 'light'); } catch { /* Storage may be disabled. */ } }, [dark]);
   const visible = useMemo(() => messages.filter(m => (folder === 'Starred' ? m.starred : m.folder === folder) && (m.sender + ' ' + m.email + ' ' + m.subject + ' ' + m.preview).toLowerCase().includes(query.toLowerCase())), [messages, folder, query]);
   const active = messages.find(m => m.id === selected);
