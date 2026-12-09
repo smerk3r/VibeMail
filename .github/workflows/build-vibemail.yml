@@ -1,0 +1,99 @@
+name: VibeMail Fresh Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/**"
+      - "electron/**"
+      - "assets/**"
+      - "scripts/**"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.ts"
+      - "tsconfig.json"
+      - ".github/workflows/build-vibemail.yml"
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  VITE_API_URL: ${{ vars.VITE_API_URL || 'https://vibemail-api.onrender.com' }}
+
+jobs:
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Build application with production API URL
+        run: npm run build:web
+      - name: Verify API URL is embedded
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path dist -Recurse -File
+          $bundle = ($files | ForEach-Object { Get-Content $_.FullName -Raw }) -join "`n"
+          if (-not $bundle.Contains($env:VITE_API_URL)) {
+            Write-Error "Production API URL was not found in the built frontend."
+          }
+          if ($bundle.Contains("127.0.0.1:8000")) {
+            Write-Error "Local development API URL was found in the production bundle."
+          }
+      - name: Generate application icons
+        run: npm run build:icons
+      - name: Package Windows installer
+        run: npx electron-builder --win nsis --publish never
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: VibeMail-Windows-Setup
+          path: release/*Setup.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  linux:
+    name: Linux AppImage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Build application with production API URL
+        run: npm run build:web
+      - name: Verify API URL is embedded
+        run: |
+          grep -R -F "$VITE_API_URL" dist
+          if grep -R -F "127.0.0.1:8000" dist; then
+            echo "Local development API URL found in production bundle"
+            exit 1
+          fi
+      - name: Generate application icons
+        run: npm run build:icons
+      - name: Package Linux AppImage
+        run: npx electron-builder --linux AppImage --publish never
+      - name: Upload Linux AppImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: VibeMail-Linux-AppImage
+          path: release/*.AppImage
+          if-no-files-found: error
+          retention-days: 30
